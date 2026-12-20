@@ -19,7 +19,7 @@ services:
 
   dagster:
     <<: *base
-    command: dagster dev -h 0.0.0.0 -p 3000 -m orchestration.definitions
+    command: bash -c "mkdir -p .dagster_home && dagster dev -h 0.0.0.0 -p 3000 -m orchestration.definitions"
     ports: ["127.0.0.1:3000:3000"]
 
   dashboard:
