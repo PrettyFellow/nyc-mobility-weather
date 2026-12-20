@@ -100,9 +100,15 @@ docker compose up dagster dashboard jupyter dbt-docs   # :3000  :8501  :8888  :8
 
 ## Findings
 
-> Fill this in after running on real data (see the last section of the notebook).
-> Example shape: "A wet hour cuts Citi Bike trips by **X%** (95% CI ...) while taxi demand
-> changes by **Y%**, holding hour of week and temperature constant."
+Data: June–August 2025 · 10.8M yellow taxi trips · 14.9M Citi Bike rides · 2,208 hourly weather observations (Central Park).
+
+1. **Rain cuts Citi Bike demand by 22%** (95% CI 19–26%, p < 0.0001), holding hour of day, weekday/weekend and temperature constant.
+2. **Rain raises yellow taxi demand by 9%** (95% CI 7–12%, p < 0.0001): part of the lost bike demand moves to cabs.
+3. **The heavier the rain, the bigger the shift.** Versus a typical dry hour, bike demand is 0.81 in light rain and 0.75 in moderate rain; taxi demand is 1.07 in both.
+4. **Bikes peak at 20–29 °C.** Below 15 °C bike demand is ~20% lower; above 35 °C it is 8% lower while taxi demand jumps 17% (only 43 such hours, so treat as indicative).
+5. **Data quality:** ~8% of taxi records fail quality rules, mostly refunds/voids with negative amounts (6.3–7.3%) and zero-duration trips (1.3–1.6%). Citi Bike data is 99.96% clean.
+
+**Limits:** one weather station for the whole city; correlation, not causation; summer only (winter may differ).
 
 ## Design decisions
 
