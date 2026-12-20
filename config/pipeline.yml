@@ -1,0 +1,41 @@
+# Central pipeline configuration. Every stage reads this file.
+# Change `months` to pull more (or less) data. Each month is roughly:
+#   taxi  ~60 MB parquet (~3.5M trips)
+#   bike  ~1 GB zip     (~5M rides)  <- the big one
+#   weather a few KB of JSON
+months:
+  - "2025-06"
+  - "2025-07"
+  - "2025-08"
+
+# Folder where every layer is written (relative to the repo root).
+data_dir: data
+
+sources:
+  taxi_url: "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_{month}.parquet"
+  zones_url: "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+  bike_url: "https://s3.amazonaws.com/tripdata/{yyyymm}-citibike-tripdata.zip"
+  weather_url: "https://archive-api.open-meteo.com/v1/archive"
+  weather:
+    # Central Park, Manhattan
+    latitude: 40.7812
+    longitude: -73.9665
+    timezone: "America/New_York"
+    hourly:
+      - temperature_2m
+      - apparent_temperature
+      - relative_humidity_2m
+      - precipitation
+      - rain
+      - snowfall
+      - cloud_cover
+      - wind_speed_10m
+      - weather_code
+
+quality:
+  # Trips outside these bounds go to the quarantine table with a reason.
+  taxi_max_duration_min: 360
+  taxi_max_distance_mi: 200
+  taxi_max_total_amount: 2000
+  bike_min_duration_min: 1
+  bike_max_duration_min: 1440

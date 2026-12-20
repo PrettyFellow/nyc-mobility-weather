@@ -1,0 +1,5 @@
+# Keep Linux line endings so scripts and the Makefile work inside the Linux container,
+# even when the repo is cloned with Git for Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

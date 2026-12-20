@@ -1,0 +1,38 @@
+# docker compose build                     build the image once (5-10 min)
+# docker compose run --rm app <command>    run any command, e.g. `mobility sample`
+# docker compose up dagster dashboard      start the web UIs
+x-base: &base
+  build: .
+  image: nyc-mobility-weather:latest
+  volumes:
+    - ./:/workspace
+  env_file:
+    - path: .env          # optional: Databricks credentials (copy .env.example)
+      required: false
+  environment:
+    SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-4g}
+
+services:
+  app:
+    <<: *base
+    command: bash
+
+  dagster:
+    <<: *base
+    command: dagster dev -h 0.0.0.0 -p 3000 -m orchestration.definitions
+    ports: ["127.0.0.1:3000:3000"]
+
+  dashboard:
+    <<: *base
+    command: streamlit run analysis/dashboard/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    ports: ["127.0.0.1:8501:8501"]
+
+  jupyter:
+    <<: *base
+    command: jupyter lab --ip 0.0.0.0 --port 8888 --no-browser --allow-root --IdentityProvider.token='' --ServerApp.root_dir=/workspace
+    ports: ["127.0.0.1:8888:8888"]
+
+  dbt-docs:
+    <<: *base
+    command: bash -c "cd dbt && dbt docs serve --profiles-dir . --port 8080 --host 0.0.0.0 --no-browser"
+    ports: ["127.0.0.1:8080:8080"]

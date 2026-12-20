@@ -1,0 +1,17 @@
+data/
+!data/.gitkeep
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+.dagster_home/
+spark-warehouse/
+metastore_db/
+derby.log
+__pycache__/
+*.egg-info/
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.env

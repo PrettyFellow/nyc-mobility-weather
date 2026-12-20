@@ -1,0 +1,18 @@
+# Databricks Asset Bundle: deploys the notebooks + job in databricks/ to your workspace.
+# See docs/DATABRICKS.md. Authenticate first with `databricks auth login`.
+bundle:
+  name: nyc_mobility_weather
+
+include:
+  - databricks/resources/*.yml
+
+sync:
+  exclude:
+    - data/**
+    - dbt/target/**
+    - .dagster_home/**
+
+targets:
+  dev:
+    mode: development
+    default: true

@@ -1,0 +1,12 @@
+version: 2
+seeds:
+  - name: weather_codes
+    description: WMO weather interpretation codes used by Open-Meteo.
+    columns:
+      - name: weather_code
+        data_tests: [unique, not_null]
+  - name: payment_types
+    description: TLC payment type codes (from the TLC yellow taxi data dictionary).
+    columns:
+      - name: payment_type
+        data_tests: [unique, not_null]

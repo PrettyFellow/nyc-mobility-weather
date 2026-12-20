@@ -1,0 +1,39 @@
+version: 2
+models:
+  - name: stg_taxi_trips
+    description: Taxi trips with business-friendly names and a single fees column.
+    columns:
+      - name: trip_id
+        data_tests: [unique, not_null]
+      - name: duration_min
+        data_tests: [not_null, non_negative]
+      - name: total_amount
+        data_tests: [non_negative]
+  - name: stg_bike_trips
+    columns:
+      - name: ride_id
+        data_tests: [unique, not_null]
+      - name: member_casual
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["member", "casual"]
+      - name: rideable_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["electric_bike", "classic_bike", "docked_bike"]
+  - name: stg_weather_hourly
+    columns:
+      - name: observed_at
+        data_tests: [unique, not_null]
+      - name: temperature_c
+        data_tests:
+          - within_range:
+              arguments: {min_value: -40, max_value: 50}
+      - name: precipitation_mm
+        data_tests: [non_negative]
+  - name: stg_taxi_zones
+    columns:
+      - name: location_id
+        data_tests: [unique, not_null]

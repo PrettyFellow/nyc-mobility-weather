@@ -1,0 +1,23 @@
+# A Lakeflow Job (Databricks' scheduler) that runs bronze -> silver on serverless compute.
+# Deploy with `databricks bundle deploy` and run with `databricks bundle run mobility_lakehouse`.
+resources:
+  jobs:
+    mobility_lakehouse:
+      name: "[${bundle.target}] NYC mobility lakehouse"
+      parameters:
+        - name: months
+          default: "2025-06"
+      tasks:
+        - task_key: bronze
+          notebook_task:
+            notebook_path: ../notebooks/01_bronze.py
+            base_parameters:
+              months: "{{job.parameters.months}}"
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          notebook_task:
+            notebook_path: ../notebooks/02_silver.py
+            base_parameters:
+              months: "{{job.parameters.months}}"
+      # No cluster settings: on Free Edition every task runs on serverless compute.

@@ -1,0 +1,10 @@
+version: 2
+models:
+  - name: int_hourly_taxi
+    columns:
+      - name: hour_at
+        data_tests: [unique, not_null]
+  - name: int_hourly_bike
+    columns:
+      - name: hour_at
+        data_tests: [unique, not_null]

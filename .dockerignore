@@ -1,0 +1,7 @@
+data/
+dbt/target/
+dbt/logs/
+.dagster_home/
+.venv/
+**/__pycache__/
+.git/

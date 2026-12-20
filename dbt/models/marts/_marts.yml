@@ -1,0 +1,100 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar dimension. One row per day.
+    columns:
+      - name: date_key
+        description: yyyymmdd integer surrogate key.
+        data_tests: [unique, not_null]
+      - name: day_of_week
+        description: ISO day of week, 1 = Monday ... 7 = Sunday.
+        data_tests:
+          - within_range:
+              arguments: {min_value: 1, max_value: 7}
+
+  - name: dim_zone
+    description: TLC taxi zones (265 areas of NYC).
+    columns:
+      - name: zone_key
+        data_tests: [unique, not_null]
+
+  - name: dim_weather_condition
+    columns:
+      - name: weather_code
+        data_tests: [unique, not_null]
+
+  - name: dim_station
+    description: Citi Bike start stations.
+    columns:
+      - name: station_key
+        data_tests: [unique, not_null]
+
+  - name: fct_taxi_trips
+    description: Fact table, one row per valid yellow taxi trip.
+    columns:
+      - name: trip_id
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: pickup_zone_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_zone'), field: zone_key}
+      - name: dropoff_zone_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_zone'), field: zone_key}
+      - name: total_amount
+        data_tests: [non_negative]
+
+  - name: fct_bike_trips
+    description: Fact table, one row per valid Citi Bike ride.
+    columns:
+      - name: ride_id
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: start_station_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_station'), field: station_key}
+
+  - name: fct_hourly_mobility
+    description: >
+      One row per hour: taxi trips, bike trips and the weather in that hour.
+      The main input for the analysis notebook and the dashboard.
+    columns:
+      - name: hour_at
+        data_tests: [unique, not_null]
+      - name: taxi_trips
+        data_tests: [not_null, non_negative]
+      - name: bike_trips
+        data_tests: [not_null, non_negative]
+      - name: bike_share_of_trips
+        data_tests:
+          - within_range:
+              arguments: {min_value: 0, max_value: 1}
+
+  - name: mart_weather_impact
+    description: Demand index (1.0 = typical dry hour) by precipitation band, taxi vs bike.
+    columns:
+      - name: precipitation_band
+        data_tests: [unique, not_null]
+
+  - name: mart_temperature_curve
+    description: Demand index by 5 °C temperature band, dry hours only.
+    columns:
+      - name: temperature_band_c
+        data_tests: [unique, not_null]
+
+  - name: mart_zone_daily
+    description: Taxi pickups, revenue and tipping per zone per day.
+
+  - name: mart_data_quality
+    description: Passed vs quarantined rows per source and month, with the reject reason.

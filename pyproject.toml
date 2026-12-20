@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mobility"
+version = "0.1.0"
+description = "NYC Mobility & Weather Lakehouse: taxi + Citi Bike + weather, from raw files to analysis."
+requires-python = ">=3.11"
+dependencies = [
+  "pyyaml>=6",
+  "requests>=2.31",
+  "pandas>=2.2",
+  "pyarrow>=16",
+  "duckdb>=1.1",
+  "pyspark>=4.0,<4.1",
+]
+
+[project.optional-dependencies]
+dbt = ["dbt-duckdb>=1.9"]
+databricks = ["dbt-databricks>=1.9"]
+orchestration = ["dagster>=1.9", "dagster-webserver>=1.9", "dagster-dbt>=0.25"]
+analysis = ["jupyterlab>=4", "plotly>=5.22", "statsmodels>=0.14", "streamlit>=1.38", "nbconvert>=7"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+mobility = "mobility.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

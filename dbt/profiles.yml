@@ -1,0 +1,26 @@
+# Two targets, same models:
+#   duckdb      (default) local warehouse file in data/warehouse.duckdb
+#   databricks  Databricks Free Edition SQL warehouse (see docs/DATABRICKS.md)
+#   spark       local Spark session, used by CI to check the SQL also runs on Spark SQL
+mobility:
+  target: "{{ env_var('DBT_TARGET', 'duckdb') }}"
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('MOBILITY_DATA_DIR', '../data') }}/warehouse.duckdb"
+      threads: 4
+      settings:
+        TimeZone: UTC
+    databricks:
+      type: databricks
+      catalog: workspace
+      schema: mobility
+      host: "{{ env_var('DBT_DATABRICKS_HOST', 'set-DBT_DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH', 'set-DBT_DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN', 'set-DATABRICKS_TOKEN') }}"
+      threads: 4
+    spark:
+      type: spark
+      method: session
+      schema: mobility
+      host: localhost

@@ -1,0 +1,42 @@
+version: 2
+
+sources:
+  - name: silver
+    description: >
+      Cleaned data written by the Spark silver job. Locally these are partitioned parquet
+      folders under data/silver; on Databricks they are Delta tables in workspace.mobility_silver.
+    schema: mobility_silver
+    config:
+      meta:
+        external_location: "read_parquet('{{ env_var('MOBILITY_DATA_DIR', '../data') }}/silver/{name}/**/*.parquet', hive_partitioning = true, union_by_name = true)"
+    tables:
+      - name: taxi_trips
+        description: One row per valid yellow taxi trip.
+        columns:
+          - name: trip_id
+            data_tests: [unique, not_null]
+      - name: bike_trips
+        description: One row per valid Citi Bike ride.
+        columns:
+          - name: ride_id
+            data_tests: [unique, not_null]
+      - name: weather_hourly
+        description: Hourly weather at Central Park (Open-Meteo archive).
+        columns:
+          - name: observed_at
+            data_tests: [unique, not_null]
+      - name: taxi_zones
+        description: TLC taxi zone lookup.
+        config:
+          meta:
+            external_location: "read_parquet('{{ env_var('MOBILITY_DATA_DIR', '../data') }}/silver/taxi_zones/*.parquet')"
+
+  - name: quarantine
+    description: Rows rejected by the silver quality rules, with a reject_reason.
+    schema: mobility_quarantine
+    config:
+      meta:
+        external_location: "read_parquet('{{ env_var('MOBILITY_DATA_DIR', '../data') }}/quarantine/{name}/**/*.parquet', hive_partitioning = true, union_by_name = true)"
+    tables:
+      - name: taxi_trips
+      - name: bike_trips
