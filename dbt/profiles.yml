@@ -11,6 +11,8 @@ mobility:
       threads: 4
       settings:
         TimeZone: UTC
+        memory_limit: "{{ env_var('DUCKDB_MEMORY_LIMIT', '3GB') }}"
+        preserve_insertion_order: false
     databricks:
       type: databricks
       catalog: workspace
