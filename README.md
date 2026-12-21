@@ -5,6 +5,8 @@ ingests every NYC yellow taxi trip, every Citi Bike ride and hourly weather, bui
 medallion lakehouse with PySpark, models a star schema with dbt, orchestrates it with Dagster,
 and ends with a statistical analysis and an interactive dashboard.
 
+![Dashboard](docs/images/dashboard.png)
+
 Runs entirely on free tools: on a laptop (Docker) and on **Databricks Free Edition**.
 
 ```mermaid
@@ -31,6 +33,10 @@ flowchart LR
     M --> DB[Streamlit dashboard]
     O{{Dagster}} -.orchestrates.-> L & BR & S & ST
 ```
+
+![Dagster asset lineage](docs/images/dagster.png)
+
+![dbt lineage](docs/images/dbt.png)
 
 ## What this project demonstrates
 
