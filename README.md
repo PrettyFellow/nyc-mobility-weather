@@ -38,6 +38,10 @@ flowchart LR
 
 ![dbt lineage](docs/images/dbt.png)
 
+On Databricks Free Edition, Unity Catalog tracks the same lineage from the Delta tables built by the job and dbt:
+
+![Unity Catalog lineage on Databricks](docs/images/databricks_lineage.png)
+
 ## What this project demonstrates
 
 | Skill | Where |
