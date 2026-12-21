@@ -1,0 +1,121 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.1.0/schema.json",
+  "name": "ef8dc40c165d810e5ab4",
+  "position": {
+    "x": 20,
+    "y": 500,
+    "z": 3000,
+    "height": 210,
+    "width": 900,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_zone"
+                    }
+                  },
+                  "Property": "borough"
+                }
+              },
+              "queryRef": "dim_zone.borough",
+              "nativeQueryRef": "borough",
+              "active": true
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_taxi_trips"
+                    }
+                  },
+                  "Property": "Taxi Trips"
+                }
+              },
+              "queryRef": "fct_taxi_trips.Taxi Trips",
+              "nativeQueryRef": "Taxi Trips"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_taxi_trips"
+                    }
+                  },
+                  "Property": "Avg Taxi Fare"
+                }
+              },
+              "queryRef": "fct_taxi_trips.Avg Taxi Fare",
+              "nativeQueryRef": "Avg Taxi Fare"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_taxi_trips"
+                    }
+                  },
+                  "Property": "Avg Tip %"
+                }
+              },
+              "queryRef": "fct_taxi_trips.Avg Tip %",
+              "nativeQueryRef": "Avg Tip %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fct_taxi_trips"
+                  }
+                },
+                "Property": "Taxi Trips"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Taxi trips by borough'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

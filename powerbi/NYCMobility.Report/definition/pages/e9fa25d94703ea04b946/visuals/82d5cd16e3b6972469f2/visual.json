@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.1.0/schema.json",
+  "name": "82d5cd16e3b6972469f2",
+  "position": {
+    "x": 654,
+    "y": 84,
+    "z": 3000,
+    "height": 110,
+    "width": 290,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_taxi_trips"
+                    }
+                  },
+                  "Property": "Taxi Revenue"
+                }
+              },
+              "queryRef": "fct_taxi_trips.Taxi Revenue",
+              "nativeQueryRef": "Taxi Revenue"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
