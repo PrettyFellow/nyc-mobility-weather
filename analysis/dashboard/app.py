@@ -75,15 +75,30 @@ if hourly.empty:
     st.stop()
 
 # ---- KPI tiles
-dry, wet = hourly[~hourly.is_wet_hour], hourly[hourly.is_wet_hour]
-bike_rain = (wet.bike_trips.mean() / dry.bike_trips.mean() - 1) * 100 if len(wet) else None
-taxi_rain = (wet.taxi_trips.mean() / dry.taxi_trips.mean() - 1) * 100 if len(wet) else None
+# Rain effect = wet hours vs the average DRY hour of the same slot (hour of day x
+# weekday/weekend). Raw wet-vs-dry averages mislead: rain falls more often in busy hours.
+dry = hourly[~hourly.is_wet_hour]
+base = dry.groupby(["is_weekend", "hour_of_day"])[["taxi_trips", "bike_trips"]].mean()
+wet = hourly[hourly.is_wet_hour].merge(base.add_suffix("_base"), how="left",
+                                       left_on=["is_weekend", "hour_of_day"], right_index=True)
+
+
+def rain_effect(mode: str) -> float | None:
+    rows = wet[wet[f"{mode}_trips_base"] > 0]
+    if rows.empty:
+        return None
+    return ((rows[f"{mode}_trips"] / rows[f"{mode}_trips_base"]).mean() - 1) * 100
+
+
+bike_rain, taxi_rain = rain_effect("bike"), rain_effect("taxi")
 k = st.columns(4)
 k[0].metric("Taxi trips", f"{hourly.taxi_trips.sum():,.0f}")
 k[1].metric("Bike trips", f"{hourly.bike_trips.sum():,.0f}")
+tip = "Wet hours (>= 0.1 mm rain) vs a typical dry hour at the same hour of day and day type."
 k[2].metric("Bike trips in a wet hour", "n/a" if bike_rain is None else f"{bike_rain:+.0f}%",
-            help="Average trips in hours with >= 0.1 mm rain vs dry hours (unadjusted).")
-k[3].metric("Taxi trips in a wet hour", "n/a" if taxi_rain is None else f"{taxi_rain:+.0f}%")
+            help=tip)
+k[3].metric("Taxi trips in a wet hour", "n/a" if taxi_rain is None else f"{taxi_rain:+.0f}%",
+            help=tip)
 
 # ---- daily trend
 daily = (hourly.assign(day=pd.to_datetime(hourly.hour_at).dt.date)
