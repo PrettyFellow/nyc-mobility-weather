@@ -53,7 +53,7 @@ docker compose run --rm app bash -c '
   V=dbfs:/Volumes/workspace/mobility_raw/landing
   databricks fs cp -r data/landing/zones   $V/zones   --overwrite
   databricks fs cp -r data/landing/weather $V/weather --overwrite
-  databricks fs cp    data/landing/taxi/yellow_tripdata_2025-06.parquet $V/taxi/ --overwrite
+  databricks fs cp    data/landing/taxi/yellow_tripdata_2025-06.parquet $V/taxi/yellow_tripdata_2025-06.parquet --overwrite
   databricks fs cp -r data/landing/bike/2025-06 $V/bike/2025-06 --overwrite' 
 ```
 
