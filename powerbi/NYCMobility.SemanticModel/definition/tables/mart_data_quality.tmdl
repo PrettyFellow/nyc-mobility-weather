@@ -1,0 +1,50 @@
+/// Rows passed and quarantined per source, month and rule (from dbt).
+table mart_data_quality
+
+	measure 'Rows' = SUM ( mart_data_quality[row_count] )
+		formatString: #,##0
+
+	measure 'Quarantined %' = DIVIDE ( CALCULATE ( [Rows], mart_data_quality[status] = "quarantined" ), CALCULATE ( [Rows], REMOVEFILTERS ( mart_data_quality[status], mart_data_quality[reject_reason] ) ) )
+		formatString: 0.00%
+
+	column source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: source
+
+	column month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column reject_reason
+		dataType: string
+		summarizeBy: none
+		sourceColumn: reject_reason
+
+	column row_count
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: row_count
+
+	column pct_of_month
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: pct_of_month
+
+	partition mart_data_quality = m
+		mode: import
+		source = ```
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "mart_data_quality.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"source", type text}, {"month", type text}, {"status", type text}, {"reject_reason", type text}, {"row_count", Int64.Type}, {"pct_of_month", type number}})
+				in
+				    Typed
+				```

@@ -24,6 +24,8 @@ jobs:
         run: |
           mobility sample --months 2025-06 --scale 0.3
           mobility all --months 2025-06
+      - name: Export gold tables for Power BI
+        run: mobility export-bi
       - name: Analysis notebook runs top to bottom
         run: jupyter nbconvert --to notebook --execute analysis/notebooks/weather_impact_analysis.ipynb --output /tmp/executed.ipynb
       - name: Same dbt models also run as Spark SQL (the Databricks dialect)

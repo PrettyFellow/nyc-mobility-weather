@@ -1,0 +1,121 @@
+/// One row per yellow taxi trip that passed the silver quality rules.
+table fct_taxi_trips
+
+	measure 'Taxi Trips' = COUNTROWS ( fct_taxi_trips )
+		formatString: #,##0
+
+	measure 'Taxi Revenue' = SUM ( fct_taxi_trips[total_amount] )
+		formatString: $#,##0
+
+	measure 'Avg Taxi Fare' = AVERAGE ( fct_taxi_trips[fare_amount] )
+		formatString: $#,##0.00
+
+	/// Average tip as a share of the fare. Tips are only recorded for card payments.
+	measure 'Avg Tip %' = DIVIDE ( AVERAGE ( fct_taxi_trips[tip_pct] ), 100 )
+		formatString: 0.0%
+
+	measure 'Avg Taxi Distance (mi)' = AVERAGE ( fct_taxi_trips[trip_distance_mi] )
+		formatString: 0.00
+
+	measure 'Avg Taxi Duration (min)' = AVERAGE ( fct_taxi_trips[duration_min] )
+		formatString: 0.0
+
+	measure 'Taxi Trips per Hour' = DIVIDE ( [Taxi Trips], [Hours] )
+		formatString: #,##0
+
+	/// Taxi trips expected if every selected hour had been dry: for each hour of day and weekday/weekend, the dry-hour average times the number of hours selected.
+	measure 'Taxi Trips Dry Baseline' = ```
+			SUMX (
+			    SUMMARIZE ( dim_hour, dim_hour[hour_of_day], dim_hour[is_weekend] ),
+			    VAR hours_selected = CALCULATE ( [Hours] )
+			    VAR dry_avg =
+			        CALCULATE (
+			            [Taxi Trips per Hour],
+			            REMOVEFILTERS (
+			                dim_hour[hour_at], dim_hour[precipitation_band],
+			                dim_hour[precipitation_mm], dim_hour[condition_group],
+			                dim_hour[temperature_c], dim_hour[temperature_band_c],
+			                dim_hour[feels_like_c], dim_hour[wind_speed_kmh]
+			            ),
+			            dim_hour[is_wet_hour] = FALSE ()
+			        )
+			    RETURN hours_selected * dry_avg
+			)
+			```
+		formatString: #,##0
+
+	/// Taxi demand compared with dry hours at the same time of day. Filter to wet hours to read the rain effect.
+	measure 'Taxi vs Dry Baseline %' = VAR ratio = DIVIDE ( [Taxi Trips], [Taxi Trips Dry Baseline] ) RETURN IF ( NOT ISBLANK ( ratio ), ratio - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+
+	column hour_at
+		dataType: dateTime
+		isHidden
+		summarizeBy: none
+		sourceColumn: hour_at
+
+	column pickup_zone_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: pickup_zone_key
+
+	column dropoff_zone_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: dropoff_zone_key
+
+	column payment_description
+		dataType: string
+		summarizeBy: none
+		sourceColumn: payment_description
+
+	column passenger_count
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: passenger_count
+
+	column trip_distance_mi
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: trip_distance_mi
+
+	column duration_min
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: duration_min
+
+	column fare_amount
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: fare_amount
+
+	column tip_amount
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: tip_amount
+
+	column tip_pct
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: tip_pct
+
+	column total_amount
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+	partition fct_taxi_trips = m
+		mode: import
+		source = ```
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_taxi_trips.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"hour_at", type datetime}, {"pickup_zone_key", Int64.Type}, {"dropoff_zone_key", Int64.Type}, {"payment_description", type text}, {"passenger_count", Int64.Type}, {"trip_distance_mi", type number}, {"duration_min", type number}, {"fare_amount", type number}, {"tip_amount", type number}, {"tip_pct", type number}, {"total_amount", type number}})
+				in
+				    Typed
+				```

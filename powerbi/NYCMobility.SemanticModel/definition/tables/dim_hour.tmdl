@@ -1,0 +1,96 @@
+/// One row per hour, with that hour's weather in Central Park.
+table dim_hour
+
+	/// Number of hours in the current selection.
+	measure 'Hours' = COUNTROWS ( dim_hour )
+		formatString: #,##0
+
+	/// Share of hours with at least 0.1 mm of rain.
+	measure 'Wet Hours %' = DIVIDE ( CALCULATE ( [Hours], dim_hour[is_wet_hour] = TRUE () ), [Hours] )
+		formatString: 0.0%
+
+	measure 'Total Rain (mm)' = SUM ( dim_hour[precipitation_mm] )
+		formatString: #,##0.0
+
+	measure 'Avg Temperature (C)' = AVERAGE ( dim_hour[temperature_c] )
+		formatString: 0.0
+
+	column hour_at
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: hour_at
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column hour_of_day
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: hour_of_day
+
+	column is_weekend
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column temperature_c
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: temperature_c
+
+	column feels_like_c
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: feels_like_c
+
+	column precipitation_mm
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: precipitation_mm
+
+	column wind_speed_kmh
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: wind_speed_kmh
+
+	column is_wet_hour
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_wet_hour
+
+	column precipitation_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: precipitation_band
+
+	column temperature_band_c
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: temperature_band_c
+
+	column condition_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: condition_group
+
+	partition dim_hour = m
+		mode: import
+		source = ```
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_hour.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"hour_at", type datetime}, {"date_key", Int64.Type}, {"hour_of_day", Int64.Type}, {"is_weekend", type logical}, {"temperature_c", type number}, {"feels_like_c", type number}, {"precipitation_mm", type number}, {"wind_speed_kmh", type number}, {"is_wet_hour", type logical}, {"precipitation_band", type text}, {"temperature_band_c", Int64.Type}, {"condition_group", type text}})
+				in
+				    Typed
+				```

@@ -55,6 +55,7 @@ On Databricks Free Edition, Unity Catalog tracks the same lineage from the Delta
 | **Orchestration**: Dagster software-defined assets with dbt lineage and a monthly schedule | `orchestration/definitions.py` |
 | **Engineering practice**: Docker, unit tests for Spark code, CI that runs the full pipeline and checks the SQL on two engines | `Dockerfile`, `tests/`, `.github/workflows/ci.yml` |
 | **Analysis**: hour-of-week baselines, OLS regression with robust errors, dashboard | `analysis/` |
+| **BI**: Power BI star schema (TMDL, version-controlled), DAX measures incl. a same-time dry baseline | `powerbi/` |
 
 ## Data sources (all free and public)
 
@@ -90,6 +91,7 @@ docker compose up dagster dashboard jupyter dbt-docs   # :3000  :8501  :8888  :8
 | `mobility bronze` / `silver` | Spark jobs, one layer each |
 | `mobility gold` | `dbt seed` + `dbt build` (models and tests) + `dbt docs generate` |
 | `mobility all` | bronze + silver + gold |
+| `mobility export-bi` | Writes the gold tables to `powerbi/data/*.parquet` for Power BI Desktop |
 
 ## Layers
 
@@ -143,6 +145,7 @@ dbt/                           staging -> intermediate -> marts, tests, macros, 
 orchestration/                 Dagster assets and schedule
 analysis/notebooks/            the analysis notebook
 analysis/dashboard/            Streamlit app
+powerbi/                       Power BI semantic model + report guide (see powerbi/README.md)
 databricks/ + databricks.yml   Databricks Free Edition notebooks, job, bundle
 tests/                         pytest unit + smoke tests
 docs/                          setup guides and the project roadmap

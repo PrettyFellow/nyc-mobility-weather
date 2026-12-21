@@ -1,0 +1,45 @@
+/// The 265 NYC taxi zones. Linked to taxi trips by pickup zone.
+table dim_zone
+
+	column zone_key
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: zone_key
+
+	column zone_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zone_name
+
+	column borough
+		dataType: string
+		summarizeBy: none
+		sourceColumn: borough
+
+	column service_zone
+		dataType: string
+		summarizeBy: none
+		sourceColumn: service_zone
+
+	column is_airport
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_airport
+
+	column is_manhattan
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_manhattan
+
+	partition dim_zone = m
+		mode: import
+		source = ```
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_zone.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"zone_key", Int64.Type}, {"zone_name", type text}, {"borough", type text}, {"service_zone", type text}, {"is_airport", type logical}, {"is_manhattan", type logical}})
+				in
+				    Typed
+				```

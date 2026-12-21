@@ -1,0 +1,104 @@
+/// One row per Citi Bike ride that passed the silver quality rules.
+table fct_bike_trips
+
+	measure 'Bike Trips' = COUNTROWS ( fct_bike_trips )
+		formatString: #,##0
+
+	measure 'Member Share %' = DIVIDE ( CALCULATE ( [Bike Trips], fct_bike_trips[member_casual] = "member" ), [Bike Trips] )
+		formatString: 0.0%
+
+	measure 'E-bike Share %' = DIVIDE ( CALCULATE ( [Bike Trips], fct_bike_trips[is_ebike] = TRUE () ), [Bike Trips] )
+		formatString: 0.0%
+
+	measure 'Avg Bike Duration (min)' = AVERAGE ( fct_bike_trips[duration_min] )
+		formatString: 0.0
+
+	measure 'Bike Trips per Hour' = DIVIDE ( [Bike Trips], [Hours] )
+		formatString: #,##0
+
+	/// Bike trips expected if every selected hour had been dry: for each hour of day and weekday/weekend, the dry-hour average times the number of hours selected.
+	measure 'Bike Trips Dry Baseline' = ```
+			SUMX (
+			    SUMMARIZE ( dim_hour, dim_hour[hour_of_day], dim_hour[is_weekend] ),
+			    VAR hours_selected = CALCULATE ( [Hours] )
+			    VAR dry_avg =
+			        CALCULATE (
+			            [Bike Trips per Hour],
+			            REMOVEFILTERS (
+			                dim_hour[hour_at], dim_hour[precipitation_band],
+			                dim_hour[precipitation_mm], dim_hour[condition_group],
+			                dim_hour[temperature_c], dim_hour[temperature_band_c],
+			                dim_hour[feels_like_c], dim_hour[wind_speed_kmh]
+			            ),
+			            dim_hour[is_wet_hour] = FALSE ()
+			        )
+			    RETURN hours_selected * dry_avg
+			)
+			```
+		formatString: #,##0
+
+	/// Bike demand compared with dry hours at the same time of day. Filter to wet hours to read the rain effect.
+	measure 'Bike vs Dry Baseline %' = VAR ratio = DIVIDE ( [Bike Trips], [Bike Trips Dry Baseline] ) RETURN IF ( NOT ISBLANK ( ratio ), ratio - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+
+	/// Bike rides as a share of bike rides plus taxi trips.
+	measure 'Bike Share of Trips %' = DIVIDE ( [Bike Trips], [Bike Trips] + [Taxi Trips] )
+		formatString: 0.0%
+
+	column hour_at
+		dataType: dateTime
+		isHidden
+		summarizeBy: none
+		sourceColumn: hour_at
+
+	column start_station_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: start_station_key
+
+	column end_station_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: end_station_key
+
+	column rideable_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: rideable_type
+
+	column member_casual
+		dataType: string
+		summarizeBy: none
+		sourceColumn: member_casual
+
+	column is_ebike
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_ebike
+
+	column is_round_trip
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_round_trip
+
+	column duration_min
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: duration_min
+
+	column distance_km
+		dataType: double
+		summarizeBy: sum
+		sourceColumn: distance_km
+
+	partition fct_bike_trips = m
+		mode: import
+		source = ```
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_bike_trips.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"hour_at", type datetime}, {"start_station_key", type text}, {"end_station_key", type text}, {"rideable_type", type text}, {"member_casual", type text}, {"is_ebike", type logical}, {"is_round_trip", type logical}, {"duration_min", type number}, {"distance_km", type number}})
+				in
+				    Typed
+				```

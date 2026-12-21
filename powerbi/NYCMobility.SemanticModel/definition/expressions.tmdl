@@ -1,0 +1,2 @@
+/// Folder holding the Parquet files written by `mobility export-bi`.
+expression DataFolder = "C:\Projects\nyc-mobility-weather\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

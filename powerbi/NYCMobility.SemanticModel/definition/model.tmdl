@@ -1,0 +1,16 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+ref table dim_date
+ref table dim_hour
+ref table dim_zone
+ref table dim_station
+ref table fct_taxi_trips
+ref table fct_bike_trips
+ref table mart_data_quality

@@ -6,6 +6,7 @@
   mobility silver    bronze -> silver + quarantine (Spark)
   mobility gold      silver -> gold star schema + tests (dbt on DuckDB)
   mobility all       bronze + silver + gold (run `ingest` or `sample` first)
+  mobility export-bi gold tables -> powerbi/data/*.parquet for Power BI Desktop
   mobility clean     delete the data folder
 """
 from __future__ import annotations
@@ -69,6 +70,12 @@ def cmd_all(cfg, args) -> None:
     cmd_gold(cfg, args)
 
 
+def cmd_export_bi(cfg, args) -> None:
+    from mobility.bi_export import export_for_powerbi
+    counts = export_for_powerbi(cfg.paths.warehouse)
+    print(json.dumps(counts, indent=2))
+
+
 def cmd_clean(cfg, args) -> None:
     root = cfg.paths.root
     if root.exists():
@@ -81,7 +88,7 @@ def cmd_clean(cfg, args) -> None:
 
 COMMANDS = {
     "sample": cmd_sample, "ingest": cmd_ingest, "bronze": cmd_bronze, "silver": cmd_silver,
-    "gold": cmd_gold, "all": cmd_all, "clean": cmd_clean,
+    "gold": cmd_gold, "all": cmd_all, "export-bi": cmd_export_bi, "clean": cmd_clean,
 }
 
 

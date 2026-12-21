@@ -1,0 +1,29 @@
+relationship 24ffa5ba-246c-58a2-a1bd-bb6d80b418dd
+	fromColumn: fct_taxi_trips.hour_at
+	toColumn: dim_hour.hour_at
+
+relationship 866ba333-7401-5f91-a528-7960c38ad379
+	fromColumn: fct_taxi_trips.pickup_zone_key
+	toColumn: dim_zone.zone_key
+
+relationship 32acd921-9a61-54a9-929c-3514ced447f4
+	isActive: false
+	fromColumn: fct_taxi_trips.dropoff_zone_key
+	toColumn: dim_zone.zone_key
+
+relationship 555b1ced-eba2-513e-9f29-2ff419cfd278
+	fromColumn: fct_bike_trips.hour_at
+	toColumn: dim_hour.hour_at
+
+relationship 5f837202-7a4a-5872-a08e-aa28f509d97e
+	fromColumn: fct_bike_trips.start_station_key
+	toColumn: dim_station.station_key
+
+relationship b124e796-4941-500d-9829-3dd40b57c4fa
+	isActive: false
+	fromColumn: fct_bike_trips.end_station_key
+	toColumn: dim_station.station_key
+
+relationship 71f754f3-fdd3-5bed-aeb0-821f1f02bec2
+	fromColumn: dim_hour.date_key
+	toColumn: dim_date.date_key

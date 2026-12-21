@@ -1,0 +1,36 @@
+/// Citi Bike stations. Linked to bike trips by start station.
+table dim_station
+
+	column station_key
+		dataType: string
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: station_key
+
+	column station_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: station_name
+
+	column lat
+		dataType: double
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: lat
+
+	column lng
+		dataType: double
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: lng
+
+	partition dim_station = m
+		mode: import
+		source = ```
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_station.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"station_key", type text}, {"station_name", type text}, {"lat", type number}, {"lng", type number}})
+				in
+				    Typed
+				```
